@@ -1,0 +1,88 @@
+name: "MKS DLC32 MAX CNC"
+board: "MKS DLC32 MAX v1.2 (ESP32-S3)"
+meta: "Pins from grblHAL mks_dlc32_max_1_0_map.h (luc-github). TMC2225 standalone 1/8 step, T8 2mm lead."
+
+stepping:
+  engine: TIMED
+  idle_ms: 255
+  pulse_us: 4
+  dir_delay_us: 1
+  disable_delay_us: 0
+
+kinematics:
+  Cartesian:
+
+axes:
+  shared_stepper_disable_pin: gpio.8
+
+  x:
+    steps_per_mm: 800
+    max_rate_mm_per_min: 1000
+    acceleration_mm_per_sec2: 100
+    max_travel_mm: 200
+    soft_limits: false
+    motor0:
+      limit_neg_pin: NO_PIN
+      limit_pos_pin: NO_PIN
+      limit_all_pin: NO_PIN
+      hard_limits: false
+      standard_stepper:
+        step_pin: gpio.16
+        direction_pin: gpio.15
+        disable_pin: NO_PIN
+
+  y:
+    steps_per_mm: 800
+    max_rate_mm_per_min: 1000
+    acceleration_mm_per_sec2: 100
+    max_travel_mm: 120
+    soft_limits: false
+    motor0:
+      limit_neg_pin: NO_PIN
+      limit_pos_pin: NO_PIN
+      limit_all_pin: NO_PIN
+      hard_limits: false
+      standard_stepper:
+        step_pin: gpio.7
+        direction_pin: gpio.6
+        disable_pin: NO_PIN
+
+  z:
+    steps_per_mm: 800
+    max_rate_mm_per_min: 500
+    acceleration_mm_per_sec2: 50
+    max_travel_mm: 50
+    soft_limits: false
+    motor0:
+      limit_neg_pin: NO_PIN
+      limit_pos_pin: NO_PIN
+      limit_all_pin: NO_PIN
+      hard_limits: false
+      standard_stepper:
+        step_pin: gpio.5
+        direction_pin: gpio.4
+        disable_pin: NO_PIN
+
+probe:
+  pin: gpio.37:low:pu
+  check_mode_start: true
+
+coolant:
+  flood_pin: gpio.1
+  mist_pin: NO_PIN
+  delay_ms: 0
+
+start:
+  must_home: false
+
+PWM:
+  pwm_hz: 5000
+  output_pin: gpio.2
+  enable_pin: gpio.35
+  direction_pin: NO_PIN
+  disable_with_s0: false
+  s0_with_disable: true
+  spinup_ms: 2000
+  spindown_ms: 2000
+  tool_num: 0
+  speed_map: 0=0.000% 10000=100.000%

@@ -1,0 +1,105 @@
+# cncMarc — Vevor CNC on MKS DLC32 MAX + FluidNC
+
+Status as of 2026-11-10: **FluidNC is installed and configured, the board boots with no errors and reports `Idle`.
+No motor has been moved yet** — direction and real travel distance are still untested.
+
+## Hardware
+
+| Item | Value |
+|---|---|
+| Machine | Vevor desktop CNC router (exact model unknown), work area ~200 × 120 mm, Z ~50 mm |
+| Controller | MKS DLC32 MAX **v1.2** (ESP32-S3, no PSRAM) |
+| USB | CH340 serial chip → **COM3**, 115200 baud |
+| Stepper drivers | BigTreeTech TMC2225 v1.0, standalone step/dir, **1/8 microstepping** (default MS1/MS2) |
+| Lead screws | T8, **2 mm lead** (measured: 1 turn = 2 mm) on X, Y and Z |
+| Spindle | DC spindle driven by PWM |
+| Limit/homing switches | **None** |
+
+## Firmware
+
+- FluidNC **v4.1.1**, `esp32s3-wifi` build (was already flashed via the FluidNC Web Installer)
+- WiFi station mode on SSID `7380Network24`, IP **192.168.69.73**, hostname `fluidnc` (http://fluidnc.local)
+- Web UI: http://192.168.69.73 — Telnet on port 23
+- Config file on the board: `/littlefs/config.yaml` (this repo's [config.yaml](config.yaml) is the master copy)
+
+## Pin map (DLC32 MAX)
+
+There is **no official FluidNC config or schematic** for the DLC32 MAX. Pins come from the grblHAL board map
+`mks_dlc32_max_1_0_map.h` by luc-github (written for v1.0; works on this v1.2 so far).
+
+| Function | GPIO | Used in config |
+|---|---|---|
+| X step / dir | 16 / 15 | yes |
+| Y step / dir | 7 / 6 | yes |
+| Z step / dir | 5 / 4 | yes |
+| A (4th) step / dir / limit | 20 / 19 / 48 | no |
+| Stepper enable (shared, high = disabled) | 8 | yes |
+| X / Y / Z limit | 39 / 40 / 41 | no (no switches) |
+| Spindle PWM (laser TTL header) | 2 | yes |
+| Spindle enable | 35 | yes |
+| Air pump header → flood coolant | 1 | yes |
+| Beeper | 42 | no |
+| Probe | 37 | yes (`:low:pu`) |
+| Door | 38 | no |
+| Cycle start / flame | 36 | no |
+| UART1 RX / TX | 18 / 17 | no |
+| SD card (SDIO) CLK/CMD/D0/D1/D2/D3/detect | 13/14/12/11/47/21/10 | no |
+
+## Current settings (config.yaml)
+
+| Setting | X | Y | Z |
+|---|---|---|---|
+| steps_per_mm | 800 | 800 | 800 |
+| max rate (mm/min) | 1000 | 1000 | 500 |
+| acceleration (mm/s²) | 100 | 100 | 50 |
+| max travel (mm) | 200 | 120 | 50 |
+
+- steps/mm = 200 steps/rev × 8 microsteps ÷ 2 mm lead = **800**
+- Soft limits and hard limits off, `must_home: false` (no switches)
+- Spindle: PWM 5 kHz, `S0`–`S10000` → 0–100 %, 2 s spin-up / spin-down
+- Stepping engine `TIMED`, 4 µs pulse
+
+## Next steps (to do)
+
+1. **Jog test each axis** (close the web UI first if using serial):
+   `$J=G91 G21 X10 F300` → must move exactly 10 mm. Repeat for Y and Z.
+   - Wrong distance: `new steps_per_mm = 800 × 10 ÷ measured_mm`
+   - Wrong direction: add `:low` to that axis' `direction_pin`, e.g. `direction_pin: gpio.15:low`
+2. Check the spindle: wire its PWM input to the laser TTL header, then test `M3 S5000` / `M5`.
+3. If the motors run smoothly, max rates can be raised gradually (stall/skip → lower them).
+4. Optional later: add limit switches (GPIO 39/40/41) and enable homing.
+
+## How to change the config
+
+**Option A — web UI:** open http://192.168.69.73, edit `config.yaml` in the file manager, then send `$Bye` to restart.
+
+**Option B — from this folder (PowerShell):**
+```powershell
+pip install pyserial
+.\scripts\upload_config.ps1
+```
+This uploads `config.yaml` over WiFi and restarts the board over COM3, printing the boot log.
+Look for `[MSG:ERR:` lines — none means the config loaded.
+
+**Serial console:** `python scripts/serial_console.py "?" "$$"` (opening the port resets the board).
+
+> Only one program can hold COM3 at a time — close the FluidNC Web Installer / LightBurn / other senders first.
+
+## Useful FluidNC commands
+
+| Command | What it does |
+|---|---|
+| `?` | Status report |
+| `$$` | Grbl-style settings |
+| `$SS` | Show the startup log again |
+| `$Bye` | Restart |
+| `$CD` | Dump the running config |
+| `$X` | Clear alarm |
+| `$J=G91 G21 X10 F300` | Jog X +10 mm |
+
+## Sources
+
+- grblHAL DLC32 MAX pin map: https://github.com/grblHAL/ESP32/blob/master/main/boards/mks_dlc32_max_1_0_map.h
+- Makerbase issue on DLC32 MAX docs/FluidNC: https://github.com/makerbase-mks/MKS-DLC32/issues/559
+- Makerbase issue on DLC32 MAX + ESP32-S3: https://github.com/makerbase-mks/MKS-DLC32/issues/553
+- FluidNC: https://github.com/bdring/FluidNC — wiki: http://wiki.fluidnc.com
