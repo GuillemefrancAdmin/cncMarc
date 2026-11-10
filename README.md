@@ -13,6 +13,7 @@ No motor has been moved yet** — direction and real travel distance are still u
 | Stepper drivers | BigTreeTech TMC2225 v1.0, standalone step/dir, **1/8 microstepping** (default MS1/MS2) |
 | Lead screws | T8, **2 mm lead** (measured: 1 turn = 2 mm) on X, Y and Z |
 | Spindle | DC spindle driven by PWM |
+| 4th axis | Rotary / lathe-style chuck on the **A** driver socket — gear ratio unknown (config assumes direct drive) |
 | Limit/homing switches | **None** |
 
 ## Firmware
@@ -32,7 +33,8 @@ There is **no official FluidNC config or schematic** for the DLC32 MAX. Pins com
 | X step / dir | 16 / 15 | yes |
 | Y step / dir | 7 / 6 | yes |
 | Z step / dir | 5 / 4 | yes |
-| A (4th) step / dir / limit | 20 / 19 / 48 | no |
+| A (4th) step / dir | 20 / 19 | yes (rotary) |
+| A limit | 48 | no |
 | Stepper enable (shared, high = disabled) | 8 | yes |
 | X / Y / Z limit | 39 / 40 / 41 | no (no switches) |
 | Spindle PWM (laser TTL header) | 2 | yes |
@@ -54,6 +56,8 @@ There is **no official FluidNC config or schematic** for the DLC32 MAX. Pins com
 | acceleration (mm/s²) | 100 | 100 | 50 |
 | max travel (mm) | 200 | 120 | 50 |
 
+- A (rotary): units are **degrees** — 4.444 steps/°, 3600 °/min, 100 °/s², 360° travel
+  (4.444 = 200 × 8 ÷ 360, direct drive; multiply by N for an N:1 reduction)
 - steps/mm = 200 steps/rev × 8 microsteps ÷ 2 mm lead = **800**
 - Soft limits and hard limits off, `must_home: false` (no switches)
 - Spindle: PWM 5 kHz, `S0`–`S10000` → 0–100 %, 2 s spin-up / spin-down
@@ -65,6 +69,8 @@ There is **no official FluidNC config or schematic** for the DLC32 MAX. Pins com
    `$J=G91 G21 X10 F300` → must move exactly 10 mm. Repeat for Y and Z.
    - Wrong distance: `new steps_per_mm = 800 × 10 ÷ measured_mm`
    - Wrong direction: add `:low` to that axis' `direction_pin`, e.g. `direction_pin: gpio.15:low`
+   - A axis: `$J=G91 A90 F720` → must turn exactly 90°.
+     Wrong angle: `new steps_per_mm = 4.444 × 90 ÷ measured_degrees`
 2. Check the spindle: wire its PWM input to the laser TTL header, then test `M3 S5000` / `M5`.
 3. If the motors run smoothly, max rates can be raised gradually (stall/skip → lower them).
 4. Optional later: add limit switches (GPIO 39/40/41) and enable homing.
