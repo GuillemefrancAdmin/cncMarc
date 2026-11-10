@@ -65,10 +65,10 @@ axes:
 
   # 4th axis: rotary (lathe-style chuck). Units are DEGREES, not mm:
   # steps_per_mm = steps per degree, max_rate = deg/min, accel = deg/s².
-  # 4.444 = 200 steps × 8 microsteps ÷ 360° (direct drive, no gearing) — UNVERIFIED.
-  # If the rotary has a belt/gear reduction N:1, multiply by N.
+  # Belt drive: motor pulley ~18 mm, chuck pulley ~60 mm → ~3.333:1 (diameters approx).
+  # 14.815 = 200 steps × 8 microsteps × 3.333 ÷ 360° — UNVERIFIED, calibrate with a 360° jog.
   a:
-    steps_per_mm: 4.444
+    steps_per_mm: 14.815
     max_rate_mm_per_min: 3600
     acceleration_mm_per_sec2: 100
     max_travel_mm: 360
