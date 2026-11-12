@@ -7,14 +7,15 @@ Usage:
 
 Requires: pip install pyserial
 Note: opening the port resets the ESP32, so the boot log prints first.
-Close the FluidNC web UI / any other serial program first (COM3 can only be open once).
+Close the FluidNC web UI / any other serial program first (the port can only be open once).
 """
+import os
 import sys
 import time
 
 import serial
 
-PORT = "COM3"
+PORT = os.environ.get("CNC_PORT", "COM4")  # override: set CNC_PORT=COMx
 BAUD = 115200
 
 

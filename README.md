@@ -9,7 +9,7 @@ No motor has been moved yet** — direction and real travel distance are still u
 |---|---|
 | Machine | Vevor desktop CNC router (exact model unknown), work area ~200 × 120 mm, Z ~50 mm |
 | Controller | MKS DLC32 MAX **v1.2** (ESP32-S3, no PSRAM) |
-| USB | CH340 serial chip → **COM3**, 115200 baud |
+| USB | CH340 serial chip → **COM4**, 115200 baud |
 | Stepper drivers | BigTreeTech TMC2225 v1.0, standalone step/dir, **1/8 microstepping** (default MS1/MS2) |
 | Lead screws | T8, **2 mm lead** (measured: 1 turn = 2 mm) on X, Y and Z |
 | Spindle | DC spindle driven by PWM |
@@ -84,12 +84,12 @@ There is **no official FluidNC config or schematic** for the DLC32 MAX. Pins com
 pip install pyserial
 .\scripts\upload_config.ps1
 ```
-This uploads `config.yaml` over WiFi and restarts the board over COM3, printing the boot log.
+This uploads `config.yaml` over WiFi and restarts the board over COM4, printing the boot log.
 Look for `[MSG:ERR:` lines — none means the config loaded.
 
 **Serial console:** `python scripts/serial_console.py "?" "$$"` (opening the port resets the board).
 
-> Only one program can hold COM3 at a time — close the FluidNC Web Installer / LightBurn / other senders first.
+> Only one program can hold COM4 at a time — close the FluidNC Web Installer / LightBurn / other senders first.
 
 ## Useful FluidNC commands
 
