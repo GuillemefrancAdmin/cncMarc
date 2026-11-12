@@ -48,7 +48,7 @@ axes:
         disable_pin: NO_PIN
 
   z:
-    steps_per_mm: 800
+    steps_per_mm: 1600   # measured: 20 mm commanded moved 10 mm at 800 → Z driver likely 1/16 step
     max_rate_mm_per_min: 500
     acceleration_mm_per_sec2: 50
     max_travel_mm: 50

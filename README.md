@@ -51,7 +51,7 @@ There is **no official FluidNC config or schematic** for the DLC32 MAX. Pins com
 
 | Setting | X | Y | Z |
 |---|---|---|---|
-| steps_per_mm | 800 | 800 | 800 |
+| steps_per_mm | 800 | 800 | **1600** (measured) |
 | max rate (mm/min) | 1000 | 1000 | 500 |
 | acceleration (mm/s²) | 100 | 100 | 50 |
 | max travel (mm) | 200 | 120 | 50 |
@@ -59,6 +59,7 @@ There is **no official FluidNC config or schematic** for the DLC32 MAX. Pins com
 - A (rotary): units are **degrees** — 14.815 steps/°, 3600 °/min, 100 °/s², 360° travel
   (14.815 = 200 × 8 × 3.333 ÷ 360; ratio from approx. pulley diameters — calibrate)
 - steps/mm = 200 steps/rev × 8 microsteps ÷ 2 mm lead = **800**
+- Z: at 800 a 20 mm jog moved only 10 mm → set to **1600** (Z driver probably jumpered for 1/16 step)
 - Soft limits and hard limits off, `must_home: false` (no switches)
 - Spindle: PWM 5 kHz, `S0`–`S10000` → 0–100 %, 2 s spin-up / spin-down
 - Stepping engine `TIMED`, 4 µs pulse
