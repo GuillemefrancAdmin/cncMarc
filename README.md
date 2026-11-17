@@ -10,16 +10,16 @@ No motor has been moved yet** — direction and real travel distance are still u
 | Machine | Vevor desktop CNC router (exact model unknown), work area ~200 × 120 mm, Z ~50 mm |
 | Controller | MKS DLC32 MAX **v1.2** (ESP32-S3, no PSRAM) |
 | USB | CH340 serial chip → **COM4**, 115200 baud |
-| Stepper drivers | BigTreeTech TMC2225 v1.0, standalone step/dir, **1/8 microstepping** (default MS1/MS2) |
+| Stepper drivers | MKS TMC2209, standalone step/dir, **1/8 microstepping** (all DIP switches OFF) |
 | Lead screws | T8, **2 mm lead** (measured: 1 turn = 2 mm) on X, Y and Z |
 | Spindle | DC spindle driven by PWM |
-| 4th axis | Rotary / lathe-style chuck on the **A** driver socket (TMC driver fitted), belt drive ~18 mm → ~60 mm pulleys ≈ **3.333:1** |
+| 4th axis | Rotary / lathe-style chuck on the **A** driver socket (TMC driver fitted), belt drive **4:1** (calibrated) |
 | Limit/homing switches | **None** |
 
 ## Firmware
 
 - FluidNC **v4.1.1**, `esp32s3-wifi` build (was already flashed via the FluidNC Web Installer)
-- WiFi station mode on SSID `7380Network24`, IP **192.168.69.73**, hostname `fluidnc` (http://fluidnc.local)
+- WiFi station mode on SSID `7380Network24`, IP **192.168.69.73**, hostname `GuillemeCnc` (http://GuillemeCnc.local)
 - Web UI: http://192.168.69.73 — Telnet on port 23
 - Config file on the board: `/littlefs/config.yaml` (this repo's [config.yaml](config.yaml) is the master copy)
 
@@ -33,7 +33,7 @@ There is **no official FluidNC config or schematic** for the DLC32 MAX. Pins com
 | X step / dir | 16 / 15 | yes |
 | Y step / dir | 7 / 6 | yes |
 | Z step / dir | 5 / 4 | yes |
-| A (4th) step / dir | 20 / 19 | yes (rotary) |
+| A (4th) step / dir | 20 / 19 | yes (rotary) — needs `$USBCDC/Enable=Off`, see below |
 | A limit | 48 | no |
 | Stepper enable (shared, high = disabled) | 8 | yes |
 | X / Y / Z limit | 39 / 40 / 41 | no (no switches) |
@@ -56,8 +56,11 @@ There is **no official FluidNC config or schematic** for the DLC32 MAX. Pins com
 | acceleration (mm/s²) | 100 | 100 | 50 |
 | max travel (mm) | 200 | 120 | 50 |
 
-- A (rotary): units are **degrees** — 14.815 steps/°, 3600 °/min, 100 °/s², 360° travel
-  (14.815 = 200 × 8 × 3.333 ÷ 360; ratio from approx. pulley diameters — calibrate)
+- A (rotary): units are **degrees** — **17.778 steps/°** (200 × 8 × 4 ÷ 360, checked with a 10-turn test),
+  60000 °/min (≈167 rpm chuck, fastest that held a 20 s run), 800 °/s², +A = clockwise (`gpio.19:low`)
+- **A axis requires the board setting `$USBCDC/Enable=Off`** (send once, then `$Bye`). GPIO 19/20 are the
+  ESP32-S3's native USB pins; with native USB on, the A motor never moves. Redo after reflashing FluidNC.
+  Details in the comments of [config.yaml](config.yaml) and FluidNC issue #1782.
 - steps/mm = 200 steps/rev × 8 microsteps ÷ 2 mm lead = **800**
 - Z: a 20 mm jog moved only ~10 mm at **both** 800 and 1600 → not a steps/mm issue (board kept resetting); back to 800 pending a clean test
 - Soft limits and hard limits off, `must_home: false` (no switches)
@@ -71,7 +74,7 @@ There is **no official FluidNC config or schematic** for the DLC32 MAX. Pins com
    - Wrong distance: `new steps_per_mm = 800 × 10 ÷ measured_mm`
    - Wrong direction: add `:low` to that axis' `direction_pin`, e.g. `direction_pin: gpio.15:low`
    - A axis: `$J=G91 A90 F720` → must turn exactly 90°.
-     Then `$J=G91 A360 F720` for a full turn. Wrong angle: `new steps_per_mm = 14.815 × commanded ÷ measured_degrees`
+     Then `$J=G91 A360 F720` for a full turn. Wrong angle: `new steps_per_mm = current × commanded ÷ measured_degrees`
 2. Check the spindle: wire its PWM input to the laser TTL header, then test `M3 S5000` / `M5`.
 3. If the motors run smoothly, max rates can be raised gradually (stall/skip → lower them).
 4. Optional later: add limit switches (GPIO 39/40/41) and enable homing.

@@ -65,12 +65,37 @@ axes:
 
   # 4th axis: rotary (lathe-style chuck). Units are DEGREES, not mm:
   # steps_per_mm = steps per degree, max_rate = deg/min, accel = deg/s².
-  # Belt drive: motor pulley ~18 mm, chuck pulley ~60 mm → ~3.333:1 (diameters approx).
-  # 14.815 = 200 steps × 8 microsteps × 3.333 ÷ 360° — UNVERIFIED, calibrate with a 360° jog.
+  # Belt drive: motor pulley ~18 mm, chuck pulley ~60 mm (diameters approx).
+  # Calibrated 2026-11-16 by 360° jogs against a mark: 14.815 (pulley estimate 3.333:1)
+  # turned short, 29.63 ~540°, 19.753 ~400° → 17.778 = 200 × 8 × 4 ÷ 360 = exact 4:1 belt.
+  # Fine-tune with a 10 × 360° jog against a mark if a carving seam doesn't line up.
+  #
+  # !!! REQUIRED BOARD SETTING FOR THE A AXIS:  $USBCDC/Enable=Off  !!!
+  # Why: the MKS DLC32 MAX wires the A driver socket to GPIO 20 (step) and GPIO 19 (dir).
+  # On the ESP32-S3 those two pins are also the chip's built-in USB D+/D- pins. With the
+  # default $USBCDC/Enable=On, FluidNC starts that native USB at boot and the USB hardware
+  # keeps control of the pins, so the firmware's step/dir signals never reach the driver.
+  # Symptoms we saw (2026-11-16, on two different MAX boards): jogs "complete" in FluidNC
+  # but the A motor never moves; on the A socket's E-S-D-G header S is stuck at 3.2 V
+  # (USB pull-up) and D is stuck at 0 V, whatever the firmware does. A Z driver+motor
+  # in the A socket fails too, and wiring A's S/D to Z's S/D makes A turn → the motor,
+  # driver and socket are fine; only the pins were blocked.
+  # Fix: send $USBCDC/Enable=Off once, then restart ($Bye). It is stored in the board's
+  # NVS (survives reboots and config uploads) but must be redone after reflashing
+  # FluidNC or erasing flash. The PC USB cable still works: it goes through the CH340
+  # chip on GPIO 43/44 (COM4), not through GPIO 19/20.
+  # Reference: https://github.com/bdring/FluidNC/issues/1782
+  # Workarounds tried that did NOT work: Door/Flame plug pins (GPIO 38/36) → their input
+  # resistors are too weak to pull S down against the USB pull-up. Never use AIR (GPIO 1)
+  # or BEEPER (GPIO 42): they are 12/24 V transistor outputs.
   a:
-    steps_per_mm: 14.815
-    max_rate_mm_per_min: 3600
-    acceleration_mm_per_sec2: 100
+    steps_per_mm: 17.778
+    # ≈167 rpm chuck (≈670 rpm motor) — highest motor speed that held a 20 s run.
+    # Faster motor speeds (≈1000, 1330, 2300 rpm motor) passed 1.5 s bursts but stalled
+    # with a high-pitched hum on 20 s runs (the fastest also reset the board).
+    # For carving, ~10-30 rpm rapids are plenty. Tested 2026-11-16, empty chuck.
+    max_rate_mm_per_min: 60000
+    acceleration_mm_per_sec2: 800
     max_travel_mm: 360
     soft_limits: false
     motor0:
@@ -79,8 +104,9 @@ axes:
       limit_all_pin: NO_PIN
       hard_limits: false
       standard_stepper:
+        # Only works with $USBCDC/Enable=Off — see the explanation above the a: axis.
         step_pin: gpio.20
-        direction_pin: gpio.19
+        direction_pin: gpio.19:low   # inverted so +A = clockwise looking at the chuck
         disable_pin: NO_PIN
 
 probe:
