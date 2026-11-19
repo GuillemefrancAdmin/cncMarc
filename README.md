@@ -57,7 +57,22 @@ There is **no official FluidNC config or schematic** for the DLC32 MAX. Pins com
 | max travel (mm) | 200 | 120 | 50 |
 
 - A (rotary): units are **degrees** — **17.778 steps/°** (200 × 8 × 4 ÷ 360, checked with a 10-turn test),
-  60000 °/min (≈167 rpm chuck, fastest that held a 20 s run), 800 °/s², +A = clockwise (`gpio.19:low`)
+  milling limits 10800 °/min (30 rpm chuck), 400 °/s², +A = clockwise (`gpio.19:low`)
+- **A lathe mode** (continuous spin, limits raised on the live board only, back to milling on stop or reboot):
+  `python scripts/lathe.py start` (full speed, 350 rpm on 24 V — 400 rpm stalled),
+  `python scripts/lathe.py start 60` (60 rpm), add `ccw` to reverse, `python scripts/lathe.py stop` to stop.
+  Works over WiFi telnet, so it does not need COM4. Reset / E-stop on the board stops it instantly.
+- **Lathe mode from the web UI:** [macros/lathe_start.nc](macros/lathe_start.nc) and [macros/lathe_stop.nc](macros/lathe_stop.nc)
+  are uploaded to the board's flash; web UI macros `lathe_start` / `lathe_stop` point to them (target ESP).
+  The web UI reads a macro file and sends each line over its websocket, so realtime characters work:
+  `lathe_stop` starts with `!` (feed hold = jog cancel, smooth stop) and then restores milling limits.
+  `lathe_start` raises the limits, starts the jog, and restores milling limits right away (a running jog
+  keeps its speed), so A is never left at lathe limits. Do NOT run these with `$LocalFS/Run` — the
+  board's file runner treats `!` as G-code and errors. Re-upload the files if the board's flash is erased.
+  **To stop the spin from the web UI, click the stop square in the center of the jog rose** (it appears
+  while jogging and sends jog-cancel). The `lathe_stop` macro button can NOT work while A is spinning:
+  the web UI downloads the macro file on click, and FluidNC refuses all file downloads while moving
+  ("Cannot load WebUI while GCode Program is Running"); the failure is silent.
 - **A axis requires the board setting `$USBCDC/Enable=Off`** (send once, then `$Bye`). GPIO 19/20 are the
   ESP32-S3's native USB pins; with native USB on, the A motor never moves. Redo after reflashing FluidNC.
   Details in the comments of [config.yaml](config.yaml) and FluidNC issue #1782.
