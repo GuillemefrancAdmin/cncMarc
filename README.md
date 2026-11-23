@@ -98,8 +98,14 @@ There is **no official FluidNC config or schematic** for the DLC32 MAX. Pins com
    - A axis: `$J=G91 A90 F720` → must turn exactly 90°.
      Then `$J=G91 A360 F720` for a full turn. Wrong angle: `new steps_per_mm = current × commanded ÷ measured_degrees`
 2. Spindle works and is calibrated (PWM on GPIO 35, 1 kHz). If the rated RPM is found, rescale `speed_map` S values to RPM.
-3. If the motors run smoothly, max rates can be raised gradually (stall/skip → lower them).
-4. Optional later: add limit switches (GPIO 39/40/41) and enable homing.
+3. **Probe Z test — do this once the Z axis is set up** (Z steps/mm still unverified, see above).
+   The probe itself works (2026-11-23): touch plate on the Probe header, plate → IO37 (S), clip → GND, never 5V;
+   status shows `Pn:P` on touch. Web UI button `probe Z` = [macros/probe_z.nc](macros/probe_z.nc): probes down
+   (max 30 mm, F100, then F25), sets Z0 = stock top using the **19.1 mm** plate, lifts 5 mm.
+   Test: spindle off, plate on stock under the bit, bit 10–20 mm above, clip on bit, hand on Reset, press `probe Z`.
+   Then measure the bit-to-plate gap: **must be 5 mm** (≈2.5 mm → Z moves half distance, fix steps_per_mm).
+4. If the motors run smoothly, max rates can be raised gradually (stall/skip → lower them).
+5. Optional later: add limit switches (GPIO 39/40/41) and enable homing.
 
 ## How to change the config
 

@@ -79,5 +79,14 @@
   "class": "btn btn-primary",
   "pinned": false,
   "index": 8
+ },
+ {
+  "name": "probe Z",
+  "glyph": "",
+  "filename": "/probe_z.nc",
+  "target": "ESP",
+  "class": "btn btn-warning",
+  "pinned": false,
+  "index": 9
  }
 ]

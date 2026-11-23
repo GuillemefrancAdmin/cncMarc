@@ -124,7 +124,7 @@ spi:
 sdcard:
   cs_pin: gpio.21
   card_detect_pin: NO_PIN
-  frequency_hz: 8000000
+  frequency_hz: 4000000   # lowered from 8 MHz as a precaution after SD timeouts (2026-11-23)
 
 probe:
   pin: gpio.37:low:pu
