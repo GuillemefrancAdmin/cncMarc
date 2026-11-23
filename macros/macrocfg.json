@@ -1,0 +1,83 @@
+[
+ {
+  "name": "lathe_start",
+  "glyph": "",
+  "filename": "/lathe_start.nc",
+  "target": "ESP",
+  "class": "btn btn-success",
+  "pinned": false,
+  "index": 0
+ },
+ {
+  "name": "lathe_stop",
+  "glyph": "",
+  "filename": "/lathe_stop.nc",
+  "target": "ESP",
+  "class": "btn btn-danger",
+  "pinned": false,
+  "index": 1
+ },
+ {
+  "name": "lathe 50",
+  "glyph": "",
+  "filename": "/lathe_050.nc",
+  "target": "ESP",
+  "class": "btn btn-primary",
+  "pinned": false,
+  "index": 2
+ },
+ {
+  "name": "lathe 100",
+  "glyph": "",
+  "filename": "/lathe_100.nc",
+  "target": "ESP",
+  "class": "btn btn-primary",
+  "pinned": false,
+  "index": 3
+ },
+ {
+  "name": "lathe 150",
+  "glyph": "",
+  "filename": "/lathe_150.nc",
+  "target": "ESP",
+  "class": "btn btn-primary",
+  "pinned": false,
+  "index": 4
+ },
+ {
+  "name": "lathe 200",
+  "glyph": "",
+  "filename": "/lathe_200.nc",
+  "target": "ESP",
+  "class": "btn btn-primary",
+  "pinned": false,
+  "index": 5
+ },
+ {
+  "name": "lathe 250",
+  "glyph": "",
+  "filename": "/lathe_250.nc",
+  "target": "ESP",
+  "class": "btn btn-primary",
+  "pinned": false,
+  "index": 6
+ },
+ {
+  "name": "lathe 300",
+  "glyph": "",
+  "filename": "/lathe_300.nc",
+  "target": "ESP",
+  "class": "btn btn-primary",
+  "pinned": false,
+  "index": 7
+ },
+ {
+  "name": "lathe 350",
+  "glyph": "",
+  "filename": "/lathe_350.nc",
+  "target": "ESP",
+  "class": "btn btn-primary",
+  "pinned": false,
+  "index": 8
+ }
+]

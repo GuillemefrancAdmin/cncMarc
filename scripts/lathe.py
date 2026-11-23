@@ -32,7 +32,10 @@ MILL_ACCEL = 400   # deg/s^2
 LATHE_MAX_RPM = 350
 LATHE_ACCEL = 600
 
-JOG_DISTANCE = 3_000_000  # degrees; at full speed that is ~24 min of spinning
+# degrees; at full speed that is ~8 min of spinning, at 10 rpm ~4.6 h. Do NOT go higher:
+# a 3,000,000 deg jog crept at ~2 deg/s and ignored jog-cancel (float precision loss in
+# the planner on huge moves, tested 2026-11-23). 1,000,000 ran right from 10 to 350 rpm.
+JOG_DISTANCE = 1_000_000
 
 
 def connect(retries=5):

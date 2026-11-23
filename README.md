@@ -45,7 +45,7 @@ There is **no official FluidNC config or schematic** for the DLC32 MAX. Pins com
 | Door | 38 | no |
 | Cycle start / flame | 36 | no |
 | UART1 RX / TX | 18 / 17 | no |
-| SD card (SDIO) CLK/CMD/D0/D1/D2/D3/detect | 13/14/12/11/47/21/10 | no |
+| SD card (wired SDIO) CLK/CMD/D0/D1/D2/D3/detect | 13/14/12/11/47/21/10 | yes, in SPI mode: SCK 13, MOSI 14, MISO 12, CS 21 (no detect) |
 
 ## Current settings (config.yaml)
 
@@ -62,17 +62,24 @@ There is **no official FluidNC config or schematic** for the DLC32 MAX. Pins com
   `python scripts/lathe.py start` (full speed, 350 rpm on 24 V — 400 rpm stalled),
   `python scripts/lathe.py start 60` (60 rpm), add `ccw` to reverse, `python scripts/lathe.py stop` to stop.
   Works over WiFi telnet, so it does not need COM4. Reset / E-stop on the board stops it instantly.
+- **Preset speed buttons:** web UI macros `lathe 50` … `lathe 350` ([macros/lathe_050.nc](macros/lathe_050.nc) … `lathe_350.nc`, button list
+  in [macros/macrocfg.json](macros/macrocfg.json)) spin A at that chuck rpm (tested: `lathe 50` = 300°/s). To change speed:
+  stop first (stop link below or the jog-rose stop square), then press another preset. No button can change speed while A
+  spins: the board refuses macros while moving, and feed override does not affect jogs (tested 2026-11-23).
 - **Lathe mode from the web UI:** [macros/lathe_start.nc](macros/lathe_start.nc) and [macros/lathe_stop.nc](macros/lathe_stop.nc)
   are uploaded to the board's flash; web UI macros `lathe_start` / `lathe_stop` point to them (target ESP).
   The web UI reads a macro file and sends each line over its websocket, so realtime characters work:
   `lathe_stop` starts with `!` (feed hold = jog cancel, smooth stop) and then restores milling limits.
-  `lathe_start` raises the limits, starts the jog, and restores milling limits right away (a running jog
+  `lathe_start` raises the limits, starts a 1,000,000° jog (~8 min at 350 rpm, then it stops by itself; a 3,000,000° jog
+  crept at ~2°/s and ignored stop — float precision loss on huge moves), and restores milling limits right away (a running jog
   keeps its speed), so A is never left at lathe limits. Do NOT run these with `$LocalFS/Run` — the
   board's file runner treats `!` as G-code and errors. Re-upload the files if the board's flash is erased.
   **To stop the spin from the web UI, click the stop square in the center of the jog rose** (it appears
   while jogging and sends jog-cancel). The `lathe_stop` macro button can NOT work while A is spinning:
   the web UI downloads the macro file on click, and FluidNC refuses all file downloads while moving
-  ("Cannot load WebUI while GCode Program is Running"); the failure is silent.
+  ("Cannot load WebUI while GCode Program is Running"); the failure is silent. Normal web commands are refused too
+  ("Try again when not moving"). **Stop link that always works:** http://192.168.69.73/feedhold_reload (feed hold =
+  smooth stop, then reloads the web UI; tested 2026-11-23). Save it as a browser bookmark or phone home-screen shortcut.
 - **A axis requires the board setting `$USBCDC/Enable=Off`** (send once, then `$Bye`). GPIO 19/20 are the
   ESP32-S3's native USB pins; with native USB on, the A motor never moves. Redo after reflashing FluidNC.
   Details in the comments of [config.yaml](config.yaml) and FluidNC issue #1782.
@@ -103,7 +110,9 @@ There is **no official FluidNC config or schematic** for the DLC32 MAX. Pins com
 pip install pyserial
 .\scripts\upload_config.ps1
 ```
-This uploads `config.yaml` over WiFi and restarts the board over COM4, printing the boot log.
+This uploads `config.yaml` over WiFi, **copies it to the SD card backup** (`/cncMarc_backup/board_flash/`), and restarts the board over COM4, printing the boot log.
+
+> **Rule:** every config (or macro) upload to the board must also be copied to the SD card backup. See [CLAUDE.md](CLAUDE.md) for the mapping. The card holds a full recovery kit: `/cncMarc_backup/README_RESTORE.txt`. G-code jobs go in `/jobs/` on the card.
 Look for `[MSG:ERR:` lines — none means the config loaded.
 
 **Serial console:** `python scripts/serial_console.py "?" "$$"` (opening the port resets the board).

@@ -113,6 +113,19 @@ axes:
         direction_pin: gpio.19:low   # inverted so +A = clockwise looking at the chuck
         disable_pin: NO_PIN
 
+# SD card slot. The board wires it for 4-bit SDIO (CLK 13, CMD 14, D0 12, D1 11, D2 47,
+# D3 21, detect 10), which FluidNC does not use, so it runs the card in SPI mode on the
+# same wires: CLK = SCK, CMD = MOSI, D0 = MISO, D3 = CS.
+spi:
+  sck_pin: gpio.13
+  mosi_pin: gpio.14
+  miso_pin: gpio.12
+
+sdcard:
+  cs_pin: gpio.21
+  card_detect_pin: NO_PIN
+  frequency_hz: 8000000
+
 probe:
   pin: gpio.37:low:pu
   check_mode_start: true
