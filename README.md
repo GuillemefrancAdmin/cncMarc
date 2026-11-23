@@ -37,8 +37,8 @@ There is **no official FluidNC config or schematic** for the DLC32 MAX. Pins com
 | A limit | 48 | no |
 | Stepper enable (shared, high = disabled) | 8 | yes |
 | X / Y / Z limit | 39 / 40 / 41 | no (no switches) |
-| Spindle PWM (laser TTL header) | 2 | yes |
-| Spindle enable | 35 | yes |
+| Laser TTL header (PWM) | 2 | no (spindle module is on the enable pin instead) |
+| Spindle enable pin → **spindle PWM** (external DC-MOTO module) | 35 | yes |
 | Air pump header → flood coolant | 1 | yes |
 | Beeper | 42 | no |
 | Probe | 37 | yes (`:low:pu`) |
@@ -79,7 +79,7 @@ There is **no official FluidNC config or schematic** for the DLC32 MAX. Pins com
 - steps/mm = 200 steps/rev × 8 microsteps ÷ 2 mm lead = **800**
 - Z: a 20 mm jog moved only ~10 mm at **both** 800 and 1600 → not a steps/mm issue (board kept resetting); back to 800 pending a clean test
 - Soft limits and hard limits off, `must_home: false` (no switches)
-- Spindle: PWM 5 kHz, `S0`–`S10000` → 0–100 %, 2 s spin-up / spin-down
+- Spindle: external DC-MOTO driver module, PWM **1 kHz on GPIO 35** (the enable pin, where the module is wired), S = % of full speed × 100 (`S5000` ≈ half speed; calibrated with a voltmeter on the module output, minimum real speed ≈ 29 %), 2 s spin-up / spin-down. Spindle supply is ~48 V (separate from the 24 V stepper PSU). With PWM on GPIO 2 it ignored S and only went full on/off.
 - Stepping engine `TIMED`, 4 µs pulse
 
 ## Next steps (to do)
@@ -90,7 +90,7 @@ There is **no official FluidNC config or schematic** for the DLC32 MAX. Pins com
    - Wrong direction: add `:low` to that axis' `direction_pin`, e.g. `direction_pin: gpio.15:low`
    - A axis: `$J=G91 A90 F720` → must turn exactly 90°.
      Then `$J=G91 A360 F720` for a full turn. Wrong angle: `new steps_per_mm = current × commanded ÷ measured_degrees`
-2. Check the spindle: wire its PWM input to the laser TTL header, then test `M3 S5000` / `M5`.
+2. Spindle works and is calibrated (PWM on GPIO 35, 1 kHz). If the rated RPM is found, rescale `speed_map` S values to RPM.
 3. If the motors run smoothly, max rates can be raised gradually (stall/skip → lower them).
 4. Optional later: add limit switches (GPIO 39/40/41) and enable homing.
 

@@ -126,13 +126,22 @@ start:
   must_home: false
 
 PWM:
-  pwm_hz: 5000
-  output_pin: gpio.2
-  enable_pin: gpio.35
+  # The external DC-MOTO spindle module's signal input is wired to the board's spindle
+  # ENABLE output (GPIO 35), not the laser TTL pin (GPIO 2). With PWM on gpio.2 the spindle
+  # only went full on (M3) / off (M5) and ignored S (2026-11-23), so PWM goes out on gpio.35.
+  pwm_hz: 1000
+  output_pin: gpio.35
+  enable_pin: NO_PIN
   direction_pin: NO_PIN
   disable_with_s0: false
   s0_with_disable: true
   spinup_ms: 2000
   spindown_ms: 2000
   tool_num: 0
-  speed_map: 0=0.000% 10000=100.000%
+  # Calibrated 2026-11-23 without a tachometer: unloaded DC spindle speed ~ module output
+  # voltage (M+/LOAD) on a 49.9 V supply, full = 47.5 V. Measured PWM% -> volts:
+  # 0.3%=13.7  1%=15.8  2%=17.8  5%=23.3  10%=30.1  20%=38  50%=45  100%=47.5  (0% = stopped).
+  # Map below: S = % of full speed x 100 (S5000 ~ half speed). Lowest real speed is ~29 %
+  # (S2880): any S between 1 and ~2880 still spins at about that speed. Replace the S values
+  # with real RPM if the spindle's rated RPM becomes known (S = fraction x rated RPM).
+  speed_map: 0=0.000% 2880=0.300% 3330=1.000% 3750=2.000% 4910=5.000% 6340=10.000% 8000=20.000% 9470=50.000% 10000=100.000%
