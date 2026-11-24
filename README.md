@@ -10,10 +10,10 @@ No motor has been moved yet** — direction and real travel distance are still u
 | Machine | Vevor desktop CNC router (exact model unknown), work area ~200 × 120 mm, Z ~50 mm |
 | Controller | MKS DLC32 MAX **v1.2** (ESP32-S3, no PSRAM) |
 | USB | CH340 serial chip → **COM4**, 115200 baud |
-| Stepper drivers | MKS TMC2209, standalone step/dir, **1/8 microstepping** (all DIP switches OFF) |
+| Stepper drivers | A4988 on all axes (since 2026-11-24), standalone step/dir, **1/8 microstepping** (DIP M0+M1 ON, M2 OFF). Current: I = Vref / 0.8 |
 | Lead screws | T8, **2 mm lead** (measured: 1 turn = 2 mm) on X, Y and Z |
 | Spindle | DC spindle driven by PWM |
-| 4th axis | Rotary / lathe-style chuck on the **A** driver socket (TMC driver fitted), belt drive **4:1** (calibrated) |
+| 4th axis | Rotary / lathe-style chuck on the **A** driver socket (A4988 fitted), belt drive **4:1** (calibrated) |
 | Limit/homing switches | **None** |
 
 ## Firmware

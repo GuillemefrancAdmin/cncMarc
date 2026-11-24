@@ -1,6 +1,6 @@
 name: "MKS DLC32 MAX CNC"
 board: "MKS DLC32 MAX v1.2 (ESP32-S3)"
-meta: "Pins from grblHAL mks_dlc32_max_1_0_map.h (luc-github). TMC2225 standalone 1/8 step, T8 2mm lead."
+meta: "Pins from grblHAL mks_dlc32_max_1_0_map.h (luc-github). A4988 standalone 1/8 step, T8 2mm lead."
 
 stepping:
   engine: TIMED

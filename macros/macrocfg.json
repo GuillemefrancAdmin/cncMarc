@@ -88,5 +88,23 @@
   "class": "btn btn-warning",
   "pinned": false,
   "index": 9
+ },
+ {
+  "name": "lock motors",
+  "glyph": "",
+  "filename": "/motors_lock.nc",
+  "target": "ESP",
+  "class": "btn btn-default",
+  "pinned": false,
+  "index": 10
+ },
+ {
+  "name": "unlock motors",
+  "glyph": "",
+  "filename": "/motors_unlock.nc",
+  "target": "ESP",
+  "class": "btn btn-default",
+  "pinned": false,
+  "index": 11
  }
 ]
