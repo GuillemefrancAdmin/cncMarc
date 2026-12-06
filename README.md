@@ -14,7 +14,7 @@ No motor has been moved yet** — direction and real travel distance are still u
 | Lead screws | T8, **2 mm lead** (measured: 1 turn = 2 mm) on X, Y and Z |
 | Spindle | DC spindle driven by PWM |
 | 4th axis | Rotary / lathe-style chuck on the **A** driver socket (A4988 fitted), belt drive **4:1** (calibrated) |
-| Limit/homing switches | **None** |
+| Limit/homing switches | 3-wire switches with LED on X (IO39), Y (IO40), Z (on the **A-** header, IO48); report only, hard limits/homing not enabled yet |
 
 ## Firmware
 
@@ -34,9 +34,10 @@ There is **no official FluidNC config or schematic** for the DLC32 MAX. Pins com
 | Y step / dir | 7 / 6 | yes |
 | Z step / dir | 5 / 4 | yes |
 | A (4th) step / dir | 20 / 19 | yes (rotary) — needs `$USBCDC/Enable=Off`, see below |
-| A limit | 48 | no |
+| A- header (IO48) → **Z limit switch** (the Z- header lost its 5V on 2026-12-06) | 48 | yes |
 | Stepper enable (shared, high = disabled) | 8 | yes |
-| X / Y / Z limit | 39 / 40 / 41 | no (no switches) |
+| X / Y limit | 39 / 40 | yes (`:low:pu`, switch reads active when open otherwise) |
+| Z limit (Z- header) | 41 | no: its 5V pin is dead, the Z switch is on A- instead |
 | Laser TTL header (PWM) | 2 | no (spindle module is on the enable pin instead) |
 | Spindle enable pin → **spindle PWM** (external DC-MOTO module) | 35 | yes |
 | Air pump header → flood coolant | 1 | yes |
@@ -85,7 +86,7 @@ There is **no official FluidNC config or schematic** for the DLC32 MAX. Pins com
   Details in the comments of [config.yaml](config.yaml) and FluidNC issue #1782.
 - steps/mm = 200 steps/rev × 8 microsteps ÷ 2 mm lead = **800**
 - Z: a 20 mm jog moved only ~10 mm at **both** 800 and 1600 → not a steps/mm issue (board kept resetting); back to 800 pending a clean test
-- Soft limits and hard limits off, `must_home: false` (no switches)
+- Limit switches X/Y/Z wired and read (`Pn:`), but soft limits, hard limits and homing are still off, `must_home: false`
 - Spindle: external DC-MOTO driver module, PWM **1 kHz on GPIO 35** (the enable pin, where the module is wired), S = real RPM (calibrated 2026-12-06 with a tachometer, no load: about 2000 rpm minimum, 10800 rpm maximum, reached at 75 % PWM; `S10800` = 100 % PWM), 2 s spin-up / spin-down. Spindle supply is ~48 V (separate from the 24 V stepper PSU). With PWM on GPIO 2 it ignored S and only went full on/off.
 - Stepping engine `TIMED`, 4 µs pulse
 
@@ -105,7 +106,7 @@ There is **no official FluidNC config or schematic** for the DLC32 MAX. Pins com
    Test: spindle off, plate on stock under the bit, bit 10–20 mm above, clip on bit, hand on Reset, press `probe Z`.
    Then measure the bit-to-plate gap: **must be 5 mm** (≈2.5 mm → Z moves half distance, fix steps_per_mm).
 4. If the motors run smoothly, max rates can be raised gradually (stall/skip → lower them).
-5. Optional later: add limit switches (GPIO 39/40/41) and enable homing.
+5. Limit switches are wired and tested (X IO39, Y IO40, Z on A- IO48). Next: set which end each switch is at (`limit_neg_pin`/`limit_pos_pin`), then enable hard limits and homing.
 
 ## How to change the config
 
