@@ -86,7 +86,7 @@ There is **no official FluidNC config or schematic** for the DLC32 MAX. Pins com
 - steps/mm = 200 steps/rev × 8 microsteps ÷ 2 mm lead = **800**
 - Z: a 20 mm jog moved only ~10 mm at **both** 800 and 1600 → not a steps/mm issue (board kept resetting); back to 800 pending a clean test
 - Soft limits and hard limits off, `must_home: false` (no switches)
-- Spindle: external DC-MOTO driver module, PWM **1 kHz on GPIO 35** (the enable pin, where the module is wired), S = % of full speed × 100 (`S5000` ≈ half speed; calibrated with a voltmeter on the module output, minimum real speed ≈ 29 %), 2 s spin-up / spin-down. Spindle supply is ~48 V (separate from the 24 V stepper PSU). With PWM on GPIO 2 it ignored S and only went full on/off.
+- Spindle: external DC-MOTO driver module, PWM **1 kHz on GPIO 35** (the enable pin, where the module is wired), S = real RPM (calibrated 2026-12-06 with a tachometer, no load: about 2000 rpm minimum, 10800 rpm maximum, reached at 75 % PWM; `S10800` = 100 % PWM), 2 s spin-up / spin-down. Spindle supply is ~48 V (separate from the 24 V stepper PSU). With PWM on GPIO 2 it ignored S and only went full on/off.
 - Stepping engine `TIMED`, 4 µs pulse
 
 ## Next steps (to do)
@@ -97,7 +97,7 @@ There is **no official FluidNC config or schematic** for the DLC32 MAX. Pins com
    - Wrong direction: add `:low` to that axis' `direction_pin`, e.g. `direction_pin: gpio.15:low`
    - A axis: `$J=G91 A90 F720` → must turn exactly 90°.
      Then `$J=G91 A360 F720` for a full turn. Wrong angle: `new steps_per_mm = current × commanded ÷ measured_degrees`
-2. Spindle works and is calibrated (PWM on GPIO 35, 1 kHz). If the rated RPM is found, rescale `speed_map` S values to RPM.
+2. Spindle works and is calibrated in real RPM with a tachometer (PWM on GPIO 35, 1 kHz, 2000–10800 rpm).
 3. **Probe Z test — do this once the Z axis is set up** (Z steps/mm still unverified, see above).
    The probe itself works (2026-11-23): touch plate on the Probe header, plate → IO37 (S), clip → GND, never 5V;
    status shows `Pn:P` on touch. Web UI button `probe Z` = [macros/probe_z.nc](macros/probe_z.nc): probes down
