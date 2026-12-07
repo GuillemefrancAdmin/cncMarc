@@ -19,7 +19,7 @@ axes:
     steps_per_mm: 800
     max_rate_mm_per_min: 1000
     acceleration_mm_per_sec2: 100
-    max_travel_mm: 290   # measured 290 mm switch to left end (2026-12-06), full travel per user
+    max_travel_mm: 290   # switch to left end, measured by user with margin already taken off (2026-12-06)
     soft_limits: true
     homing:
       cycle: 2
@@ -44,7 +44,7 @@ axes:
     steps_per_mm: 800
     max_rate_mm_per_min: 1000
     acceleration_mm_per_sec2: 100
-    max_travel_mm: 392   # measured 392 mm switch to front end (2026-12-06), full travel per user
+    max_travel_mm: 392   # switch to front end, measured by user with margin already taken off (2026-12-06)
     soft_limits: true
     homing:
       cycle: 2
@@ -69,7 +69,7 @@ axes:
     steps_per_mm: 800
     max_rate_mm_per_min: 500
     acceleration_mm_per_sec2: 50
-    max_travel_mm: 49   # measured 52 mm top switch to lowest point (2026-12-06), minus 3 mm
+    max_travel_mm: 52   # top switch to lowest point, measured by user with margin already taken off (2026-12-06)
     soft_limits: true
     homing:
       cycle: 1
