@@ -20,7 +20,7 @@ axes:
     max_rate_mm_per_min: 1000
     acceleration_mm_per_sec2: 100
     max_travel_mm: 200
-    soft_limits: false
+    soft_limits: true
     homing:
       cycle: 2
       positive_direction: true
@@ -45,7 +45,7 @@ axes:
     max_rate_mm_per_min: 1000
     acceleration_mm_per_sec2: 100
     max_travel_mm: 120
-    soft_limits: false
+    soft_limits: true
     homing:
       cycle: 2
       positive_direction: true
@@ -70,7 +70,7 @@ axes:
     max_rate_mm_per_min: 500
     acceleration_mm_per_sec2: 50
     max_travel_mm: 50
-    soft_limits: false
+    soft_limits: true
     homing:
       cycle: 1
       positive_direction: true
@@ -163,7 +163,7 @@ coolant:
   delay_ms: 0
 
 start:
-  must_home: false
+  must_home: true   # 2026-12-06: run $H after every power-up/reset ($X skips it, positions then unknown)
 
 PWM:
   # The external DC-MOTO spindle module's signal input is wired to the board's spindle

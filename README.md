@@ -86,7 +86,7 @@ There is **no official FluidNC config or schematic** for the DLC32 MAX. Pins com
   Details in the comments of [config.yaml](config.yaml) and FluidNC issue #1782.
 - steps/mm = 200 steps/rev × 8 microsteps ÷ 2 mm lead = **800**
 - Z: a 20 mm jog moved only ~10 mm at **both** 800 and 1600 → not a steps/mm issue (board kept resetting); back to 800 pending a clean test
-- Limit switches X/Y/Z at the positive end (X right, Y back, Z top), hard limits on, homing `$H` works (Z cycle 1, X+Y cycle 2, 1 mm pull-off, MPos 0 at the switch). Soft limits still off, `must_home: false`
+- Limit switches X/Y/Z at the positive end (X right, Y back, Z top), hard limits on, homing `$H` works (Z cycle 1, X+Y cycle 2, 1 mm pull-off, MPos 0 at the switch). Soft limits on (X −200…0, Y −120…0, Z −50…0; a jog past them is clipped at the limit), `must_home: true` (board starts in Alarm until `$H`)
 - Spindle: external DC-MOTO driver module, PWM **1 kHz on GPIO 35** (the enable pin, where the module is wired), S = real RPM (calibrated 2026-12-06 with a tachometer, no load: about 2000 rpm minimum, 10800 rpm maximum, reached at 75 % PWM; `S10800` = 100 % PWM), 2 s spin-up / spin-down. Spindle supply is ~48 V (separate from the 24 V stepper PSU). With PWM on GPIO 2 it ignored S and only went full on/off.
 - Stepping engine `TIMED`, 4 µs pulse
 
@@ -106,7 +106,7 @@ There is **no official FluidNC config or schematic** for the DLC32 MAX. Pins com
    Test: spindle off, plate on stock under the bit, bit 10–20 mm above, clip on bit, hand on Reset, press `probe Z`.
    Then measure the bit-to-plate gap: **must be 5 mm** (≈2.5 mm → Z moves half distance, fix steps_per_mm).
 4. If the motors run smoothly, max rates can be raised gradually (stall/skip → lower them).
-5. Limit switches are wired and tested (X IO39, Y IO40, Z on A- IO48). Hard limits and homing work (2026-12-06). Next: enable soft limits, maybe `must_home: true`. Over HTTP `/command`, `$H` runs but prints no reply; use telnet (port 23) to see `[MSG:Homed:...]`.
+5. Limit switches are wired and tested (X IO39, Y IO40, Z on A- IO48). Hard limits and homing work (2026-12-06). Soft limits and `must_home: true` on since 2026-12-06. Lathe macros need `$H` (or `$X`) first after power-up. Over HTTP `/command`, `$H` runs but prints no reply; use telnet (port 23) to see `[MSG:Homed:...]`.
 
 ## How to change the config
 
