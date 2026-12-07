@@ -1,7 +1,8 @@
 # cncMarc — Vevor CNC on MKS DLC32 MAX + FluidNC
 
-Status as of 2026-11-10: **FluidNC is installed and configured, the board boots with no errors and reports `Idle`.
-No motor has been moved yet** — direction and real travel distance are still untested.
+Status as of 2026-12-06: **all 4 axes move in the right direction, X/Y/Z home to limit switches (`$H`), hard and
+soft limits are on, and the spindle is calibrated in real RPM.** The board starts in Alarm until homed. Still to do:
+probe Z test, and the SD card (it times out).
 
 ## Hardware
 
