@@ -7,7 +7,7 @@ No motor has been moved yet** — direction and real travel distance are still u
 
 | Item | Value |
 |---|---|
-| Machine | Vevor desktop CNC router (exact model unknown), work area ~200 × 120 mm, Z ~50 mm |
+| Machine | Vevor desktop CNC router (exact model unknown), travel measured 290 × 392 mm, Z 52 mm (soft limits 287 × 389 × 49) |
 | Controller | MKS DLC32 MAX **v1.2** (ESP32-S3, no PSRAM) |
 | USB | CH340 serial chip → **COM4**, 115200 baud |
 | Stepper drivers | A4988 on all axes (since 2026-11-24), standalone step/dir, **1/8 microstepping** (DIP M0+M1 ON, M2 OFF). Current: I = Vref / 0.8 |
@@ -55,7 +55,7 @@ There is **no official FluidNC config or schematic** for the DLC32 MAX. Pins com
 | steps_per_mm | 800 | 800 | 800 |
 | max rate (mm/min) | 1000 | 1000 | 500 |
 | acceleration (mm/s²) | 100 | 100 | 50 |
-| max travel (mm) | 200 | 120 | 50 |
+| max travel (mm) | 287 | 389 | 49 |
 
 - A (rotary): units are **degrees** — **17.778 steps/°** (200 × 8 × 4 ÷ 360, checked with a 10-turn test),
   milling limits 10800 °/min (30 rpm chuck), 400 °/s², +A = clockwise (`gpio.19:low`)
@@ -86,7 +86,7 @@ There is **no official FluidNC config or schematic** for the DLC32 MAX. Pins com
   Details in the comments of [config.yaml](config.yaml) and FluidNC issue #1782.
 - steps/mm = 200 steps/rev × 8 microsteps ÷ 2 mm lead = **800**
 - Z: a 20 mm jog moved only ~10 mm at **both** 800 and 1600 → not a steps/mm issue (board kept resetting); back to 800 pending a clean test
-- Limit switches X/Y/Z at the positive end (X right, Y back, Z top), hard limits on, homing `$H` works (Z cycle 1, X+Y cycle 2, 1 mm pull-off, MPos 0 at the switch). Soft limits on (X −200…0, Y −120…0, Z −50…0; a jog past them is clipped at the limit), `must_home: true` (board starts in Alarm until `$H`)
+- Limit switches X/Y/Z at the positive end (X right, Y back, Z top), hard limits on, homing `$H` works (Z cycle 1, X+Y cycle 2, 1 mm pull-off, MPos 0 at the switch). Soft limits on (X −287…0, Y −389…0, Z −49…0, measured travel minus 3 mm; a jog past them is clipped at the limit), `must_home: true` (board starts in Alarm until `$H`)
 - Spindle: external DC-MOTO driver module, PWM **1 kHz on GPIO 35** (the enable pin, where the module is wired), S = real RPM (calibrated 2026-12-06 with a tachometer, no load: about 2000 rpm minimum, 10800 rpm maximum, reached at 75 % PWM; `S10800` = 100 % PWM), 2 s spin-up / spin-down. Spindle supply is ~48 V (separate from the 24 V stepper PSU). With PWM on GPIO 2 it ignored S and only went full on/off.
 - Stepping engine `TIMED`, 4 µs pulse
 
