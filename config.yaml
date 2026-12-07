@@ -21,6 +21,15 @@ axes:
     acceleration_mm_per_sec2: 100
     max_travel_mm: 200
     soft_limits: false
+    homing:
+      cycle: 2
+      positive_direction: true
+      mpos_mm: 0
+      feed_mm_per_min: 100
+      seek_mm_per_min: 600
+      settle_ms: 250
+      seek_scaler: 1.1
+      feed_scaler: 1.1
     motor0:
       limit_neg_pin: NO_PIN
       limit_pos_pin: gpio.39:low:pu   # X- header, switch at the right end (+X)
@@ -37,6 +46,15 @@ axes:
     acceleration_mm_per_sec2: 100
     max_travel_mm: 120
     soft_limits: false
+    homing:
+      cycle: 2
+      positive_direction: true
+      mpos_mm: 0
+      feed_mm_per_min: 100
+      seek_mm_per_min: 600
+      settle_ms: 250
+      seek_scaler: 1.1
+      feed_scaler: 1.1
     motor0:
       limit_neg_pin: NO_PIN
       limit_pos_pin: gpio.40:low:pu   # Y- header, switch at the back (+Y)
@@ -53,6 +71,15 @@ axes:
     acceleration_mm_per_sec2: 50
     max_travel_mm: 50
     soft_limits: false
+    homing:
+      cycle: 1
+      positive_direction: true
+      mpos_mm: 0
+      feed_mm_per_min: 50
+      seek_mm_per_min: 300
+      settle_ms: 250
+      seek_scaler: 1.1
+      feed_scaler: 1.1
     motor0:
       limit_neg_pin: NO_PIN
       limit_pos_pin: gpio.48:low:pu   # A- header (Z- header 5V dead since 2026-12-06), switch at the top (+Z)
